@@ -3,6 +3,7 @@
 use strict;
 use warnings;
 use utf8;
+use feature qw(current_sub);
 
 package Text::Layout;
 
@@ -657,8 +658,9 @@ sub set_markup {
 	return 1;		# success
     };
 
-    my $span;
-    $span = sub {
+    # Recursive calls use __SUB__; referring to $span would make a
+    # reference cycle and leak $self.
+    my $span = sub {
 	my ( $v ) = @_;
 
 	# Split the span attributes. Note that shellwords is so kind to
@@ -824,12 +826,12 @@ sub set_markup {
 
 	    # <span strikethrough>
 	    elsif ( $k eq "strikethrough" ) {
-		$span->("strikethrough=true");
+		__SUB__->("strikethrough=true");
 	    }
 
 	    # <span fallback>
 	    elsif ( $k eq "fallback" ) {
-		$span->("fallback=true");
+		__SUB__->("fallback=true");
 	    }
 
 	    else {
@@ -1007,9 +1009,6 @@ sub set_markup {
 	     "  Unclosed markup: ",
 	     join( " ", map { $_->[0] } @{[ reverse @stack ]} ), "\n" );
     }
-
-    # $span refers to itself; break the cycle so $self can be freed.
-    undef $span;
 
     # Store content.
     $self->{_content} = \@content;
