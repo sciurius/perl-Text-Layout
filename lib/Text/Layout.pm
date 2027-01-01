@@ -1008,6 +1008,9 @@ sub set_markup {
 	     join( " ", map { $_->[0] } @{[ reverse @stack ]} ), "\n" );
     }
 
+    # $span refers to itself; break the cycle so $self can be freed.
+    undef $span;
+
     # Store content.
     $self->{_content} = \@content;
     delete( $self->{_bbcache} );
