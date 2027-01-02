@@ -2,6 +2,10 @@ Revision history for Text::Layout
 
 0.000
 
+0.046	2027-01-02
+
+	Fix memory leakage. 
+
 0.045	2025-07-10
 
 	Experimental support for ttc (TrueType collections).
